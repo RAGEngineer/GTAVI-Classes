@@ -1,0 +1,6 @@
+﻿.vs/
+*.slnx
+*.sln
+*.vcxproj*
+*.user
+*.ipch

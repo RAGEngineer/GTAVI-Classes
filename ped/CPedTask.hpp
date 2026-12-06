@@ -24,6 +24,8 @@ static_assert(sizeof(CPedActiveTaskEntry) == 4);
 class CPedTaskComponent
 {
 public:
+	static constexpr std::uint32_t kEcsSlotId = 0x46u;
+
 	char m_Pad0000[0x352];                      // 0x0000
 	CPedActiveTaskEntry m_ActiveTasks[25];      // 0x0352
 	std::uint16_t m_Pad03B6;                    // 0x03B6

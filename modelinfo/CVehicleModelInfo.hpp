@@ -146,7 +146,10 @@ public:
 };
 static_assert(sizeof(CVehicleModelInfo) == 0x430);
 static_assert(offsetof(CVehicleModelInfo, m_SeatConfig) == 0xF8);
+static_assert(offsetof(CVehicleModelInfo, m_GameNameHash) == 0x118);
+static_assert(offsetof(CVehicleModelInfo, m_MakeNameHash) == 0x11C);
 static_assert(offsetof(CVehicleModelInfo, m_VehicleType) == 0x1DC);
 static_assert(offsetof(CVehicleModelInfo, m_LayoutHash) == 0x280);
 static_assert(offsetof(CVehicleModelInfo, m_HandlingIndex) == 0x3C8);
+static_assert(offsetof(CVehicleModelInfo, m_ClassAndPlateBits) == 0x3DA);
 static_assert(offsetof(CVehicleModelInfo, m_Flags) == 0x404);

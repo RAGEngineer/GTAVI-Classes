@@ -67,3 +67,33 @@ public:
 	}
 };
 static_assert(offsetof(CPedWeaponManager, m_Slots) == 0x88);
+
+class CPedWeaponAccuracyState
+{
+public:
+	static constexpr std::uint32_t kEcsSlotId = 0x0Fu;
+	static constexpr std::uint32_t kFlagFullAccuracy = (1u << 15);
+	static constexpr std::uint32_t kFlagInfiniteAmmoClip = (1u << 11);
+
+	char m_Pad0000[0x15D0];            // 0x0000
+	std::uint32_t m_AccuracyFlags;     // 0x15D0 (bit 15 = full accuracy)
+	std::uint32_t m_WeaponFlags;       // 0x15D4 (bit 11 = infinite ammo clip)
+	char m_Pad15D8[0x58];              // 0x15D8
+	std::uint32_t m_ClipStateFlags;    // 0x1630
+	char m_Pad1634[0xFC];              // 0x1634
+	float m_Accuracy;                  // 0x1730
+
+	bool HasInfiniteAmmoClip() const noexcept { return (m_WeaponFlags & kFlagInfiniteAmmoClip) != 0; }
+
+	void SetInfiniteAmmoClip(bool enabled) noexcept
+	{
+		if (enabled)
+			m_WeaponFlags |= kFlagInfiniteAmmoClip;
+		else
+			m_WeaponFlags &= ~kFlagInfiniteAmmoClip;
+	}
+};
+static_assert(offsetof(CPedWeaponAccuracyState, m_AccuracyFlags) == 0x15D0);
+static_assert(offsetof(CPedWeaponAccuracyState, m_WeaponFlags) == 0x15D4);
+static_assert(offsetof(CPedWeaponAccuracyState, m_ClipStateFlags) == 0x1630);
+static_assert(offsetof(CPedWeaponAccuracyState, m_Accuracy) == 0x1730);

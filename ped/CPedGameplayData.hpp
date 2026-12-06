@@ -6,6 +6,8 @@
 class CPedGameplayData
 {
 public:
+	static constexpr std::uint32_t kEcsSlotId = 0x20u;
+
 	char m_Pad0000[0x13];              // 0x0000
 	std::uint8_t m_ActionFlags;        // 0x0013 (bit 4 = IsReloading)
 	char m_Pad0014[0x40];              // 0x0014
@@ -29,6 +31,8 @@ static_assert(offsetof(CPedTraitsSubData, m_SubId) == 0x118);
 class CPedTraitsComponent
 {
 public:
+	static constexpr std::uint32_t kEcsSlotId = 0x12u;
+
 	char m_Pad0000[0x2B];              // 0x0000
 	std::uint8_t m_TraitFlags;         // 0x002B (bit 3 = IsMale)
 	char m_Pad002C[0x5C];              // 0x002C
@@ -56,6 +60,8 @@ static_assert(offsetof(CPedGroupComponent, m_GroupPtr) == 0x12F0);
 class CPedVehicleComponent
 {
 public:
+	static constexpr std::uint32_t kEcsSlotId = 0x47u;
+
 	char m_Pad0000[0x10];              // 0x0000
 	std::uint32_t m_VehicleFlags;      // 0x0010 (bit 5 = in vehicle, bit 11 = mount/veh)
 	char m_Pad0014[0x538];             // 0x0014

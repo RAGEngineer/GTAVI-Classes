@@ -71,12 +71,19 @@ public:
 	float m_SnowMist;                      // 0x0390
 	float m_Wetness;                       // 0x0394
 	float m_Fog;                           // 0x0398
-	char pad_039C[0x1E8];                  // 0x039C
+	float m_WetnessRateScale;              // 0x039C
+	float m_RoadWetnessRaw;                // 0x03A0
+	float m_RoadWetnessRatio;              // 0x03A4
+	float m_RoadWetness;                   // 0x03A8 (clamped 0..1 surface/road wetness)
+	float m_PuddleDepthRaw;                // 0x03AC
+	float m_PuddleLevel;                   // 0x03B0 (clamped puddle pool level)
+	float m_RoadPuddleGloss;               // 0x03B4 (secondary wetness / mirror gloss)
+	char pad_03B8[0x1CC];                  // 0x03B8
 	float m_OverrideRain;                  // 0x0584
 	float m_OverrideSnow;                  // 0x0588
 	float m_OverrideSnowMist;              // 0x058C
-	float m_OverrideWindDirection;         // 0x0590
-	char pad_0594[0x04];                   // 0x0594
+	float m_OverrideRoadWetness;           // 0x0590 (< 0.0f = off)
+	float m_OverridePuddleDepth;           // 0x0594 (< 0.0f = off)
 	std::int32_t m_OverrideCloudType;      // 0x0598
 
 	void ForceWeatherNow(std::int32_t index, bool freeze = false) noexcept
@@ -105,8 +112,12 @@ static_assert(offsetof(CWeather, m_NextTypeIndex) == 0x314);
 static_assert(offsetof(CWeather, m_ForceTypeIndex) == 0x34C);
 static_assert(offsetof(CWeather, m_WeatherFrozen) == 0x350);
 static_assert(offsetof(CWeather, m_Rain) == 0x384);
+static_assert(offsetof(CWeather, m_RoadWetness) == 0x3A8);
+static_assert(offsetof(CWeather, m_PuddleLevel) == 0x3B0);
+static_assert(offsetof(CWeather, m_RoadPuddleGloss) == 0x3B4);
 static_assert(offsetof(CWeather, m_OverrideRain) == 0x584);
-static_assert(offsetof(CWeather, m_OverrideWindDirection) == 0x590);
+static_assert(offsetof(CWeather, m_OverrideRoadWetness) == 0x590);
+static_assert(offsetof(CWeather, m_OverridePuddleDepth) == 0x594);
 
 class alignas(16) CWind
 {

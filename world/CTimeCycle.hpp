@@ -47,6 +47,9 @@ namespace TimeCycleVar
 	inline constexpr int SkyMoonAltitude = 1052;
 	inline constexpr int SkyNightBlend = 1053;
 
+	inline constexpr int CoronaScreenspaceExpansion = 444; // -> CTimeCycleKeyframe + 0x6F0
+	inline constexpr int LensflareVisibility = 445;        // -> CTimeCycleKeyframe + 0x6F4
+
 	inline constexpr int WindSpeedMult = 1105;
 	inline constexpr int VfxLightningMult = 1142;
 	inline constexpr int NoWeatherFx = 1206;

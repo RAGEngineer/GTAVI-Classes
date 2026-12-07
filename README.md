@@ -15,7 +15,7 @@ RAGE 9 / GTA VI header-only class layouts, ECS components, pools, and RVA/offset
 - `rage/` — `grcContext`, `grcEffect`, `grcHud`, `grcImage`, `grcTexture`, `grcTextureFactory`, `fwBasePool`, `CEcsWorld`, `atString`, `atArray`, `strStreamingEngine`, `sysMemAllocator`
 - `script/` — `scrThread`, `scrProgram`
 - `vehicle/` — `CVehicle`, `CVehicleFactory`, `CVehicleHandling`, `CVehicleDamage`, `CVehicleAppearance`, `CVehicleCustomization`, `CVehicleSeatManager`, `CVehicleWheel`
-- `vfx/` — `CPtFxManager`
+- `vfx/` — `CCoronas`, `CPtFxManager`, `CPuddles`, `CVfxWheel`
 - `weapon/` — `CExplosion`, `CWeaponInfo`
 - `world/` — `CSky`, `CTimeCycle`, `CWeather`
 

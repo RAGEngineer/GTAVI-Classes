@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 
@@ -57,7 +58,7 @@ namespace rage
 		WCF_BIT_8              = 1ULL << 8,
 		WCF_BIT_9              = 1ULL << 9,
 		WCF_BIT_10             = 1ULL << 10,
-		WCF_BIT_11             = 1ULL << 11,
+		WCF_SIZE_DIRTY         = 1ULL << 11,
 		WCF_TWO_WHEELER        = 1ULL << 12,
 		WCF_BIT_13             = 1ULL << 13,
 		WCF_BIT_16             = 1ULL << 16,
@@ -242,6 +243,37 @@ public:
 		m_Field13D8 = 0u;
 		m_Field13DC = 0u;
 	}
+
+	void SetTyreGrip(float gripScale) noexcept
+	{
+		m_TyreGripScale0 = std::clamp(gripScale, 0.05f, 10.0f);
+	}
+
+	bool SetActiveDimensions(float radius, float width, float rimRadius) noexcept
+	{
+		const float clampedR = std::clamp(radius, 0.05f, 5.0f);
+		const float clampedW = std::clamp(width, 0.04f, 4.99f);
+		const float clampedRim = std::clamp(rimRadius, 0.04f, 5.0f);
+		const bool changed = std::fabs(m_InitialWheelRadius - clampedR) > 1e-4f
+			|| std::fabs(m_InitialWheelWidth - clampedW) > 1e-4f
+			|| std::fabs(m_InitialRimRadius - clampedRim) > 1e-4f
+			|| (m_ConfigFlags & rage::WCF_SIZE_DIRTY) != 0;
+
+		m_InitialWheelRadius = clampedR;
+		m_InitialWheelWidth = clampedW;
+		m_InitialRimRadius = clampedRim;
+		if (changed)
+		{
+			m_ConfigFlags |= rage::WCF_SIZE_DIRTY;
+			m_DynamicFlags |= rage::WDF_FIXED_MASK_BIT25;
+		}
+		return changed;
+	}
+
+	bool ResetActiveDimensions() noexcept
+	{
+		return SetActiveDimensions(m_WheelRadius, m_WheelWidth, m_WheelRimRadius);
+	}
 };
 static_assert(offsetof(CWheel, m_ContactFlags0) == 0xA0);
 static_assert(offsetof(CWheel, m_SurfaceData0) == 0x110);
@@ -262,6 +294,9 @@ static_assert(offsetof(CWheel, m_OppositeWheelIndex) == 0x11B3);
 static_assert(offsetof(CWheel, m_WheelRadius) == 0x1284);
 static_assert(offsetof(CWheel, m_WheelWidth) == 0x1288);
 static_assert(offsetof(CWheel, m_WheelRimRadius) == 0x128C);
+static_assert(offsetof(CWheel, m_InitialWheelRadius) == 0x1290);
+static_assert(offsetof(CWheel, m_InitialWheelWidth) == 0x1294);
+static_assert(offsetof(CWheel, m_InitialRimRadius) == 0x1298);
 static_assert(offsetof(CWheel, m_DeformationAmount) == 0x12CC);
 static_assert(offsetof(CWheel, m_TyreIntegrity) == 0x12D0);
 static_assert(offsetof(CWheel, m_TyreHealth) == 0x12E8);
@@ -269,6 +304,13 @@ static_assert(offsetof(CWheel, m_TyreGripScale0) == 0x1300);
 static_assert(offsetof(CWheel, m_SuspensionHealth) == 0x1310);
 static_assert(offsetof(CWheel, m_Field13D4) == 0x13D4);
 static_assert(offsetof(CWheel, m_Field13DC) == 0x13DC);
+
+struct CWheelSubNode
+{
+	char m_Pad0000[0x94];                  // 0x0000
+	std::uint8_t m_DirtyFlags;             // 0x0094
+};
+static_assert(offsetof(CWheelSubNode, m_DirtyFlags) == 0x94);
 
 class CVehicleWheelManagerComponent
 {
@@ -286,7 +328,7 @@ public:
 	FlagChangedFn m_OnFlagChanged;         // 0x0030
 	char m_Pad0038[0x2C];                  // 0x0038
 	std::int32_t m_SubWheelCount;          // 0x0064
-	void** m_SubWheels;                    // 0x0068
+	CWheelSubNode** m_SubWheels;           // 0x0068
 	char m_Pad0070[0x20];                  // 0x0070
 	std::uint32_t m_WheelCapacity;         // 0x0090
 	std::uint32_t m_WheelCount;            // 0x0094
@@ -373,6 +415,18 @@ public:
 
 		const std::uint8_t slot = m_BoneToSlotMap[wheelBoneId - 0x1Eu];
 		return (slot != 0xFFu) ? GetWheel(slot) : nullptr;
+	}
+
+	void MarkSubWheelsDirty() noexcept
+	{
+		if (!m_SubWheels || m_SubWheelCount <= 0)
+			return;
+
+		for (std::int32_t i = 0; i < m_SubWheelCount; ++i)
+		{
+			if (CWheelSubNode* sub = m_SubWheels[i])
+				sub->m_DirtyFlags |= 0x01u;
+		}
 	}
 
 	void SetAllWheelsBulletproof(bool enable) noexcept
